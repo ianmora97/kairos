@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kairos demo</title>
+  <link rel="stylesheet" href="../dist/kairos.css">
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 70rem; padding: 1rem; background: #f7f4f3; color: #1d1a1d; }
+    body.dark { background: #17110c; color: #eeebed; color-scheme: dark; }
+    h1 { font-size: 1.25rem; margin: 0 0 .5rem; }
+    summary { cursor: pointer; padding: .75rem 0; }
+    @media (max-width: 40rem) { body { padding: .5rem; } }
+    p { text-wrap: pretty; }
+    .controls { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; }
+    .chips { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1rem; }
+    .chip { border: 1px solid #8a90a8; border-radius: .375rem; padding: .25rem .75rem; background: Canvas; color: CanvasText; }
+    #log { position: sticky; bottom: 0; padding: .5rem; background: Canvas; color: CanvasText; }
+    #log:empty { padding: 0; }
+    #mine { border: 3px solid #6a4d82; border-radius: 0; max-width: min(22rem, calc(100% - 2rem)); background: Canvas; color: CanvasText; }
+    #mine h2 { font-size: 1.125rem; margin-top: 0; }
+    select, button, .chip { font: inherit; }
+    .pair { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1rem; }
+    @media (max-width: 40rem) { .pair { grid-template-columns: minmax(0, 1fr); } }
+    .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .5rem; padding: .5rem; }
+    .board > div { min-height: 10rem; border: 1px solid #8a90a8; border-radius: .375rem; padding: .25rem; display: flex; flex-direction: column; gap: .25rem; }
+    @media (pointer: coarse) {
+      .controls label { display: inline-flex; align-items: center; gap: .25rem; min-height: 2.75rem; }
+      select, button, .chip { min-height: 2.75rem; }
+      .chip { display: inline-flex; align-items: center; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Kairos demo</h1>
+  <details id="settings">
+  <summary>Demo controls</summary>
+  <div class="controls">
+    <label><input type="checkbox" id="dark"> Dark theme</label>
+    <label><input type="checkbox" id="weeks"> Week numbers</label>
+    <label><input type="checkbox" id="weekends" checked> Weekends</label>
+    <label><input type="checkbox" id="business"> Business hours</label>
+    <label><input type="checkbox" id="gantt"> Gantt example</label>
+    <label><input type="checkbox" id="merged"> Merged building cells</label>
+    <label><input type="checkbox" id="datesAbove"> Dates above resources</label>
+    <label><input type="checkbox" id="second"> Second calendar (drag between them)</label>
+    <button type="button" id="addRoom">Add a room</button>
+    <label><input type="checkbox" id="constraint"> Enforce dependencies</label>
+    <label><input type="checkbox" id="large"> Large data (500 resources, 5,000 events)</label>
+    <label>More views <select id="view">
+      <option value="">Choose a view</option>
+      <option>timeGridDay</option><option>fourDays</option><option>board</option><option>dayGridDay</option><option>dayGridWeek</option><option>dayGridYear</option>
+      <option>listDay</option><option>listMonth</option><option>listYear</option><option>quarter</option><option>multiMonthYear</option>
+      <option>timelineDay</option><option>timelineWeek</option><option>timelineMonth</option><option>timelineYear</option>
+      <option>resourceTimelineDay</option><option>resourceTimelineWeek</option><option>resourceTimelineMonth</option><option>resourceTimelineYear</option>
+      <option>resourceTimeGridDay</option><option>resourceTimeGridWeek</option>
+      <option>resourceDayGridDay</option><option>resourceDayGridWeek</option><option>resourceDayGridMonth</option>
+    </select></label>
+    <label>Language <select id="locale"></select></label>
+    <label>Theme <select id="theme">
+      <option value="">Default</option><option>harbor</option><option>orchard</option><option>iris</option><option>rosewood</option><option>contrast</option>
+    </select></label>
+    <label>Time zone <select id="zone">
+      <option>local</option><option>UTC</option><option>America/New_York</option><option>Europe/Madrid</option><option>Asia/Tokyo</option>
+    </select></label>
+    <label><input type="checkbox" id="rtl"> Right to left</label>
+    <label><input type="checkbox" id="hostModal"> Custom event modal</label>
+    <button type="button" id="print">Print</button>
+  </div>
+  <p>Keyboard: Tab to a day or event; arrows move between slots, Home/End and PageUp/PageDown jump to the ends, Shift+arrows select, Enter clicks. On an event, M moves it, R or Shift+R resizes it, L links it (Gantt example).</p>
+  <div class="chips">
+    <span>Drag onto the calendar:</span>
+    <div class="chip" data-title="Call" data-duration="00:30">Call (30 min)</div>
+    <div class="chip" data-title="Workshop" data-duration="02:00">Workshop (2 h)</div>
+  </div>
+  </details>
+  <div id="calendars">
+    <div id="calendar"></div>
+    <div id="calendar2" hidden></div>
+  </div>
+  <p id="count"></p>
+  <p id="log" role="status"></p>
+  <!-- The host's own modal, used instead of Kairos's with "Custom event modal". -->
+  <dialog id="mine">
+    <h2 id="mine-title"></h2>
+    <p id="mine-when"></p>
+    <form method="dialog"><button>Done</button></form>
+  </dialog>
+
+  <script src="../dist/kairos.js"></script>
+  <script>
+    // Dates relative to today, as local ISO strings.
+    function day(offset, time) {
+      var d = new Date();
+      d.setDate(d.getDate() + offset);
+      var pad = function (n) { return String(n).padStart(2, '0'); };
+      var date = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+      return time ? date + 'T' + time : date;
+    }
+
+    var log = function (text) { document.getElementById('log').textContent = text; };
+
+    var describe = function (verb, info) {
+      log(verb + ' "' + info.event.title + '": ' + info.event.startStr + (info.event.endStr ? ' to ' + info.event.endStr : ''));
+    };
+
+    var resources = [
+      { id: 'a', title: 'Room A', building: 'North', seats: 12 },
+      { id: 'b', title: 'Room B', building: 'North', seats: 6, color: '#a24f5d' },
+      // The lab's events get its color and may not be dropped on one another.
+      { id: 'lab', title: 'Lab', building: 'South', seats: 20, eventColor: '#0f766e', eventOverlap: false, businessHours: { startTime: '12:00', endTime: '20:00' }, children: [
+        { id: 'lab1', title: 'Bench 1', seats: 2 },
+        { id: 'lab2', title: 'Bench 2', seats: 2, color: '#6a4d82' }
+      ] }
+    ];
+    var roomEvents = [
+      { title: 'Planning', resourceId: 'a', start: day(0, '09:00'), end: day(0, '11:00') },
+      { title: 'Interview', resourceId: 'a', start: day(0, '10:00'), end: day(0, '11:30') },
+      { title: 'Workshop', resourceIds: ['b', 'lab1'], start: day(0, '13:00'), end: day(0, '16:00') },
+      { title: 'Experiment', resourceId: 'lab2', start: day(1), end: day(4) },
+      { title: 'Maintenance', resourceId: 'b', start: day(0, '07:00'), end: day(0, '09:00'), display: 'background', color: '#b42318' }
+    ];
+
+    var calendar = new Kairos(document.getElementById('calendar'), {
+      views: {
+        quarter: { type: 'multiMonth', duration: { months: 3 }, buttonText: '3 months' },
+        multiMonthYear: { dayMaxEvents: 1, buttonText: 'Multi-month' },
+        fourDays: { type: 'timeGrid', dayCount: 4, buttonText: '4 days' },
+        // A view drawn by this page: days marked with data-kairos-date take clicks and drops.
+        board: {
+          duration: { days: 4 },
+          buttonText: 'Board',
+          render: function (context) {
+            var board = context.el.appendChild(document.createElement('div'));
+            board.className = 'board';
+            context.days.forEach(function (d) {
+              var column = board.appendChild(document.createElement('div'));
+              column.dataset.kairosDate = d.dateStr;
+              column.appendChild(document.createElement('strong')).textContent = d.dateStr;
+              d.events.forEach(function (e) { column.appendChild(e.element()); });
+            });
+          }
+        },
+        // Overlapping bars past the first lane collapse into "+N".
+        resourceTimelineDay: { eventMaxStack: 1 },
+        resourceTimeline3Weeks: { type: 'resourceTimeline', duration: { days: 24 }, slotDuration: { days: 1 } }
+      },
+      initialView: 'timeGridWeek',
+      resources: resources,
+      resourceGroupField: 'building',
+      resourceAreaColumns: [{ field: 'title', headerContent: 'Room', width: '70%' }, { field: 'seats', headerContent: 'Seats' }],
+      dayMaxEvents: true, // as many as the cell has room for
+      navLinks: true, // day and week labels lead to that day or week
+      eventsSet: function (events) { document.getElementById('count').textContent = events.length + ' events loaded'; },
+      editable: true,
+      selectable: true,
+      selectMirror: true,
+      droppable: true,
+      // A JSON feed and an iCalendar file; data URLs so that the demo also works from disk.
+      eventSources: [
+        {
+          url: 'data:application/json,' + encodeURIComponent(JSON.stringify([
+            { name: 'From the JSON feed', start: day(2, '10:00'), end: day(2, '11:00') }
+          ])),
+          // A feed with its own field names; `false` would drop the event.
+          eventDataTransform: function (event) { return { title: event.name, start: event.start, end: event.end }; },
+          failure: function (error) { log('Feed failed: ' + error.message); },
+          color: '#a24f5d'
+        },
+        {
+          url: 'data:text/calendar,' + encodeURIComponent([
+            'BEGIN:VCALENDAR',
+            'BEGIN:VEVENT',
+            'UID:ics-review',
+            'SUMMARY:From the .ics file (every 2 weeks)',
+            'DTSTART:' + day(-1, '140000').replace(/-/g, ''),
+            'DURATION:PT1H',
+            'RRULE:FREQ=WEEKLY;INTERVAL=2;COUNT=8',
+            'END:VEVENT',
+            'END:VCALENDAR'
+          ].join('\r\n')),
+          color: '#d9a441'
+        }
+      ],
+      events: roomEvents.concat([
+        // Recurring: a weekday standup with one day off, and a monthly rule.
+        { id: 'gym', title: 'Gym', daysOfWeek: [1, 3, 5], startTime: '07:00', endTime: '08:00', color: '#6a4d82' },
+        { title: 'Retrospective', start: day(-30, '15:00'), rrule: 'FREQ=WEEKLY;INTERVAL=2', exdate: day(-2), color: '#6a4d82' },
+        { title: 'Invoices', start: day(-60), rrule: { freq: 'monthly', byday: '-1fr' } },
+        { title: 'Team offsite', start: day(-2), end: day(2), color: '#6a4d82' },
+        { title: 'Release', start: day(0) },
+        { title: 'Standup', start: day(0, '09:00'), end: day(0, '09:30'), color: '#a24f5d' },
+        { title: 'Design review', start: day(0, '11:00'), end: day(0, '12:00'), extendedProps: { description: 'Walk through the new event dialog.\nBring the phone mockups.' } },
+        { title: 'Lunch with Sam', start: day(0, '13:00') },
+        { title: 'Pairing', start: day(0, '11:30'), end: day(0, '13:30'), color: '#6a4d82' },
+        { title: 'Night deploy', start: day(1, '22:00'), end: day(2, '02:00'), color: '#a24f5d' },
+        { title: 'Focus time', start: day(1, '09:00'), end: day(1, '12:00'), display: 'background', color: '#6a4d82' },
+        { title: '1:1', start: day(0, '16:30') },
+        { title: 'Dentist', start: day(3, '15:00') },
+        { title: 'Project docs', start: day(5, '10:00'), url: 'https://example.com/', display: 'block', extendedProps: { description: 'The link opens the documentation.' } },
+        { title: 'Conference', start: day(8), end: day(12) },
+        { title: 'Quiet week', start: day(14), end: day(19), display: 'background', color: '#a16207' },
+        { title: 'Available', start: day(-20), end: day(25), display: 'inverse-background', groupId: 'open', color: '#8a7f84' }
+      ]),
+      eventClick: function (info) {
+        log('Clicked "' + info.event.title + '" starting ' + info.event.startStr);
+      },
+      dateClick: function (info) { log('Clicked ' + info.dateStr); },
+      select: function (info) { log('Selected ' + info.startStr + ' to ' + info.endStr); },
+      eventDrop: function (info) { describe('Moved', info); },
+      eventResize: function (info) { describe('Resized', info); },
+      eventReceive: function (info) { describe('Added', info); },
+      dependencyAdd: function (info) { log('Linked ' + info.dependency.fromId + ' to ' + info.dependency.toId + ' (' + info.dependency.type + ')'); },
+      dependencyRemove: function (info) { log('Unlinked ' + info.dependency.fromId + ' from ' + info.dependency.toId); },
+      dependencyReject: function (info) { log('Link rejected: ' + info.reason); },
+      resourceAdd: function (info) { log('Added resource ' + info.resource.title); }
+    });
+    calendar.render();
+
+    Kairos.Draggable(document.querySelector('.chips'), {
+      itemSelector: '.chip',
+      eventData: function (chip) { return { title: chip.dataset.title, duration: chip.dataset.duration }; }
+    });
+
+    var second = new Kairos(document.getElementById('calendar2'), {
+      initialView: 'timeGridDay',
+      headerToolbar: { start: 'prev,next', center: 'title', end: 'timeGridDay,dayGridMonth' },
+      editable: true,
+      droppable: true,
+      eventReceive: function (info) { describe('Received', info); }
+    });
+    document.getElementById('second').addEventListener('change', function (e) {
+      var on = e.target.checked;
+      document.getElementById('calendars').className = on ? 'pair' : '';
+      document.getElementById('calendar2').hidden = !on;
+      if (on) second.render();
+      else second.destroy();
+      calendar.updateSize();
+    });
+
+    // A phone starts with the controls folded away.
+    document.getElementById('settings').open = window.innerWidth > 640;
+    if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.getElementById('dark').checked = true;
+      document.body.classList.add('dark');
+    }
+    var closeMine = null;
+    var mine = document.getElementById('mine');
+    mine.addEventListener('close', function () { if (closeMine) closeMine(); });
+    function hostModal(info) {
+      closeMine = info.close; // returns focus to the event
+      document.getElementById('mine-title').textContent = info.event.title;
+      document.getElementById('mine-when').textContent = 'Your own modal: ' + info.event.startStr + (info.event.endStr ? ' to ' + info.event.endStr : '');
+      mine.showModal();
+    }
+    document.getElementById('hostModal').addEventListener('change', function (e) {
+      calendar.setOption('eventDialog', e.target.checked ? hostModal : true);
+    });
+    var columns = [{ field: 'title', headerContent: 'Room', width: '70%' }, { field: 'seats', headerContent: 'Seats' }];
+    document.getElementById('merged').addEventListener('change', function (e) {
+      calendar.setOption('resourceAreaColumns', e.target.checked
+        ? [{ field: 'building', headerContent: 'Building', group: true, width: '30%' }, { field: 'title', headerContent: 'Room', width: '50%' }, columns[1]]
+        : columns);
+    });
+    document.getElementById('datesAbove').addEventListener('change', function (e) {
+      calendar.setOption('datesAboveResources', e.target.checked);
+    });
+    var added = 0;
+    document.getElementById('addRoom').addEventListener('click', function () {
+      added++;
+      calendar.addResource({ id: 'new' + added, title: 'Extra room ' + added, building: 'South', seats: 4 });
+    });
+    document.getElementById('business').addEventListener('change', function (e) {
+      calendar.setOption('businessHours', e.target.checked);
+    });
+    document.getElementById('dark').addEventListener('change', function (e) {
+      document.body.classList.toggle('dark', e.target.checked);
+    });
+    document.getElementById('weeks').addEventListener('change', function (e) {
+      calendar.setOption('weekNumbers', e.target.checked);
+    });
+    document.getElementById('weekends').addEventListener('change', function (e) {
+      calendar.setOption('weekends', e.target.checked);
+    });
+    document.getElementById('view').addEventListener('change', function (e) {
+      if (e.target.value) calendar.changeView(e.target.value);
+    });
+
+    var original = { events: calendar.getOption('events'), eventSources: calendar.getOption('eventSources') };
+    function largeData() {
+      var rooms = [], events = [];
+      for (var r = 0; r < 500; r++) rooms.push({ id: 'r' + r, title: 'Resource ' + (r + 1), building: 'Floor ' + (1 + Math.floor(r / 50)), seats: 2 + r % 10 });
+      for (var i = 0; i < 5000; i++) {
+        var offset = Math.floor(i / 500) * 3 - 13 + (i % 3);
+        events.push({ title: 'Booking ' + (i + 1), resourceId: 'r' + (i % 500), start: day(offset, '08:00'), end: day(offset + 1, '18:00') });
+      }
+      return { resources: rooms, events: events, eventSources: [] };
+    }
+    document.getElementById('large').addEventListener('change', function (e) {
+      var data = e.target.checked ? largeData() : { resources: resources, events: original.events, eventSources: original.eventSources };
+      var started = performance.now();
+      calendar.batch(function () {
+        calendar.setOption('resources', data.resources);
+        calendar.setOption('eventSources', data.eventSources);
+        calendar.setOption('events', data.events);
+        if (e.target.checked) calendar.changeView('resourceTimelineMonth');
+      });
+      log('Loaded and rendered in ' + Math.round(performance.now() - started) + ' ms');
+    });
+    // Tasks as rows, one bar each. "Launch" starts before "QA" ends, so that link shows as violated.
+    var tasks = [
+      ['spec', 'Specification', 0, 3], ['design', 'Design', 3, 7], ['api', 'API', 7, 12], ['ui', 'Interface', 8, 13],
+      ['docs', 'Documentation', 7, 10], ['qa', 'QA', 13, 17], ['launch', 'Launch', 16, 18]
+    ];
+    var links = [
+      ['spec', 'design'], ['design', 'api'], ['design', 'ui', 'start-to-start'], ['api', 'qa'],
+      ['ui', 'qa'], ['api', 'docs', 'start-to-start'], ['docs', 'qa', 'finish-to-finish'], ['qa', 'launch']
+    ];
+    document.getElementById('gantt').addEventListener('change', function (e) {
+      var on = e.target.checked;
+      calendar.batch(function () {
+        // Tasks stay in the order they are listed.
+        calendar.setOption('resourceOrder', on ? '' : undefined);
+        calendar.setOption('resources', on ? tasks.map(function (t) { return { id: t[0], title: t[1] }; }) : resources);
+        calendar.setOption('resourceGroupField', on ? undefined : 'building');
+        calendar.setOption('resourceAreaColumns', on ? [{ field: 'title', headerContent: 'Task' }] : [{ field: 'title', headerContent: 'Room', width: '70%' }, { field: 'seats', headerContent: 'Seats' }]);
+        calendar.setOption('resourceAreaWidth', on ? '20%' : undefined);
+        calendar.setOption('eventSources', on ? [] : original.eventSources);
+        calendar.setOption('events', on ? tasks.map(function (t) { return { id: t[0], title: t[1], resourceId: t[0], start: day(t[2] - 5), end: day(t[3] - 5) }; }) : original.events);
+        calendar.setOption('dependencies', on ? links.map(function (l) { return { fromId: l[0], toId: l[1], type: l[2] }; }) : []);
+        calendar.setOption('dependencyCreation', on);
+        calendar.changeView(on ? 'resourceTimeline3Weeks' : 'timeGridWeek', on ? day(-6) : new Date());
+      });
+    });
+    document.getElementById('constraint').addEventListener('change', function (e) {
+      calendar.setOption('dependencyConstraint', e.target.checked);
+    });
+    // Themes and languages other than English and Spanish are separate files, loaded when chosen.
+    var loaded = {};
+    function load(tag, attributes, done) {
+      var url = attributes.href || attributes.src;
+      if (loaded[url]) return done();
+      var node = Object.assign(document.createElement(tag), attributes);
+      node.onload = function () { loaded[url] = true; done(); };
+      node.onerror = function () { node.remove(); log('Not served: ' + url); };
+      document.head.append(node);
+    }
+    var language = document.getElementById('locale');
+    ('ar bg ca cs da de el en en-au en-gb en-nz es fa fi fr fr-ca he hi hr hu id it ja ko lt lv ms nb nl pl pt pt-br ro ru sk sl sr sv th tr uk vi zh-cn zh-tw').split(' ').forEach(function (code) {
+      var names = new Intl.DisplayNames([code], { type: 'language' });
+      language.add(new Option(code + ' - ' + names.of(code), code, code === 'en', code === 'en'));
+    });
+    language.addEventListener('change', function () {
+      var code = language.value;
+      var apply = function () { calendar.setOption('locale', code); };
+      if (code === 'en' || code === 'es') apply();
+      else load('script', { src: '../dist/locales/' + code + '.js' }, apply);
+    });
+    document.getElementById('theme').addEventListener('change', function (e) {
+      var name = e.target.value;
+      var apply = function () { calendar.setOption('className', name ? 'kairos-theme-' + name : undefined); };
+      if (name) load('link', { rel: 'stylesheet', href: '../dist/themes/' + name + '.css' }, apply);
+      else apply();
+    });
+    document.getElementById('zone').addEventListener('change', function (e) {
+      calendar.setOption('timeZone', e.target.value);
+    });
+    document.getElementById('rtl').addEventListener('change', function (e) {
+      calendar.setOption('direction', e.target.checked ? 'rtl' : 'ltr');
+    });
+    document.getElementById('print').addEventListener('click', function () { window.print(); });
+  </script>
+</body>
+</html>

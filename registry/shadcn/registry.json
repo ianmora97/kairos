@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "kairos",
+  "items": [
+    {
+      "name": "event-calendar",
+      "type": "registry:block",
+      "title": "Kairos event calendar",
+      "description": "The Kairos calendar with a shadcn toolbar and event dialog.",
+      "dependencies": ["@ianmora97/kairos"],
+      "registryDependencies": ["button", "dialog"],
+      "files": [
+        { "path": "event-calendar.tsx", "type": "registry:component" },
+        { "path": "event-calendar-toolbar.tsx", "type": "registry:component" },
+        { "path": "event-calendar-dialog.tsx", "type": "registry:component" }
+      ]
+    }
+  ]
+}

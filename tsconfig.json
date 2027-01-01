@@ -1,0 +1,38 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "experimentalDecorators": true,
+    "jsx": "react-jsx",
+    "paths": {
+      "@ianmora97/kairos": [
+        "./src/index.ts"
+      ],
+      "@ianmora97/kairos/react": [
+        "./src/wrappers/react.ts"
+      ],
+      "@/*": [
+        "./tests/shadcn/*"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "tests",
+    "registry/**/*.tsx"
+  ],
+  "exclude": [
+    "tests/angular"
+  ]
+}

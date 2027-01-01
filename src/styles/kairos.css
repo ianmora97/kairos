@@ -1,0 +1,1563 @@
+/*! Kairos | Copyright (c) 2026 Ian Mora | MIT License */
+/* Kairos styles. No preflight: nothing here may affect the host page. */
+@import "tailwindcss/theme.css" theme(reference inline);
+
+.kairos {
+  --kairos-primary: #b4481b;
+  --kairos-on-primary: #ffffff;
+  --kairos-bg: #ffffff;
+  --kairos-surface: #f5f2f3;
+  --kairos-text: #1d1a1d;
+  --kairos-muted: #6a6368;
+  --kairos-border: #e3dee0;
+  --kairos-today: transparent;
+  --kairos-radius: 0.375rem;
+  --kairos-card-radius: 0.75rem;
+  --kairos-day-number-height: 1.75rem;
+  --kairos-slot-height: 1.8125rem;
+  --kairos-axis-width: 3.25rem;
+  --kairos-now: #d9420f;
+  --kairos-non-business: rgb(128 112 120 / 0.09);
+
+  @apply relative flex min-w-0 flex-col;
+  border: 1px solid var(--kairos-border);
+  border-radius: var(--kairos-card-radius);
+  scrollbar-color: var(--kairos-border) transparent;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  box-sizing: border-box;
+  color: var(--kairos-text);
+  background: var(--kairos-bg);
+
+  & *,
+  & *::before,
+  & *::after {
+    box-sizing: border-box;
+  }
+  & ::selection {
+    background: color-mix(in srgb, var(--kairos-primary) 30%, transparent);
+  }
+}
+
+.kairos.kairos-dark,
+.kairos[data-kairos-theme="dark"],
+.kairos-dark .kairos:not([data-kairos-theme="light"]),
+[data-kairos-theme="dark"] .kairos:not([data-kairos-theme="light"]),
+.kairos.dark,
+.dark .kairos:not([data-kairos-theme="light"]) {
+  --kairos-primary: #c1501f;
+  --kairos-on-primary: #ffffff;
+  --kairos-bg: #1b181b;
+  --kairos-surface: #252125;
+  --kairos-text: #eeebed;
+  --kairos-muted: #a29ca0;
+  --kairos-border: #353134;
+  --kairos-now: #f4572e;
+  --kairos-non-business: rgb(0 0 0 / 0.22);
+  color-scheme: dark;
+}
+
+/* Toolbar: one row where it fits, otherwise the end section wraps under the title. */
+.kairos-toolbar {
+  @apply flex flex-wrap items-center justify-between gap-3 p-4;
+}
+.kairos-toolbar-footer {
+  border-top: 1px solid var(--kairos-border);
+}
+.kairos-toolbar-section {
+  @apply flex flex-wrap items-center gap-2;
+}
+.kairos-toolbar-section:empty {
+  display: none;
+}
+.kairos-button-group {
+  @apply flex flex-wrap items-center;
+}
+.kairos-title {
+  @apply m-0 ms-2;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.kairos-button-group:first-child > .kairos-title {
+  @apply ms-0;
+}
+.kairos-button {
+  @apply inline-flex cursor-pointer items-center justify-center px-4;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  color: var(--kairos-text);
+  background: transparent;
+  border: 1px solid var(--kairos-border);
+  border-radius: 999px;
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--kairos-text) 8%, transparent);
+  }
+  &[aria-pressed="true"] {
+    color: var(--kairos-bg);
+    background: var(--kairos-text);
+    border-color: var(--kairos-text);
+  }
+  &:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+}
+/* Today is off while it is already showing; it keeps its look. */
+.kairos-button-today:disabled {
+  opacity: 1;
+}
+.kairos-button-group > .kairos-button + .kairos-button {
+  @apply ms-1;
+}
+/* Previous and next: chevrons without an outline. */
+.kairos-button-prev,
+.kairos-button-next {
+  border-color: transparent;
+  padding-inline: 0.5rem;
+}
+.kairos-button-icon {
+  font-size: 0;
+
+  &::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border: solid currentColor;
+    border-width: 2px 0 0 2px;
+    rotate: -45deg;
+  }
+}
+.kairos-button-next::before {
+  rotate: 135deg;
+}
+/* `buttonDisplay: 'iconAndText'` and icons of the host's. */
+.kairos-button-labelled,
+.kairos-button:has(> .kairos-button-glyph) {
+  @apply gap-2;
+}
+.kairos-button-labelled {
+  font-size: 0.9375rem;
+}
+.kairos-button-next.kairos-button-labelled {
+  flex-direction: row-reverse;
+}
+.kairos-button-glyph {
+  display: inline-flex;
+}
+.kairos:dir(rtl) .kairos-button-icon {
+  scale: -1 1;
+}
+/* View buttons: one segmented control, the current view filled. */
+.kairos-button-group:has(> [aria-pressed]) {
+  border: 1px solid var(--kairos-border);
+  border-radius: 1.5rem;
+
+  & > .kairos-button {
+    margin: -1px;
+    min-width: 4.5rem;
+    border-color: transparent;
+  }
+  & > .kairos-button[aria-pressed="true"] {
+    border-color: var(--kairos-text);
+  }
+}
+.kairos :is(button, a, [tabindex]):focus-visible {
+  outline: 2px solid var(--kairos-primary);
+  outline-offset: 1px;
+}
+
+/* Day grid */
+.kairos-view {
+  @apply flex min-w-0 flex-auto flex-col;
+}
+/* The card's rounded corners, without making a second scroller. */
+.kairos-view:not(.kairos-view-scroll, .kairos-view-resources) {
+  overflow: clip;
+  border-radius: 0 0 var(--kairos-card-radius) var(--kairos-card-radius);
+}
+.kairos-toolbar + .kairos-view {
+  border-top: 1px solid var(--kairos-border);
+}
+/* A time grid starts with its own day numbers, which need no rule above them. */
+.kairos-toolbar + .kairos-view:has(> .kairos-timegrid) {
+  border-top: 0;
+}
+.kairos-view-scroll {
+  @apply min-h-0 overflow-auto;
+}
+.kairos-daygrid {
+  @apply flex flex-auto flex-col;
+  --kairos-tracks: repeat(var(--kairos-columns), minmax(0, 1fr));
+}
+.kairos-with-week-numbers {
+  --kairos-tracks: 2.5rem repeat(var(--kairos-columns), minmax(0, 1fr));
+}
+.kairos-day-header,
+.kairos-week-bg,
+.kairos-week-days,
+.kairos-week-events {
+  display: grid;
+  grid-template-columns: var(--kairos-tracks);
+}
+.kairos-day-header-cell {
+  @apply min-w-0 py-1 text-center;
+  container-type: inline-size;
+  color: var(--kairos-muted);
+  font-size: 0.8125rem;
+}
+.kairos-day-header-cell .kairos-weekday-narrow,
+.kairos-day-header-cell .kairos-weekday {
+  display: block;
+}
+.kairos-day-header-cell .kairos-weekday {
+  display: none;
+}
+@container (min-width: 5rem) {
+  .kairos-day-header-cell .kairos-weekday {
+    display: block;
+  }
+  .kairos-day-header-cell .kairos-weekday-narrow {
+    display: none;
+  }
+}
+.kairos-day-header-cell:has(> .kairos-date-label) {
+  text-align: start;
+}
+.kairos-date-label {
+  display: inline-block;
+  position: sticky;
+  inset-inline-start: var(--kairos-axis-width, 0px);
+  min-width: 4rem;
+  text-align: center;
+}
+.kairos-day-header-number {
+  display: block;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: 0.125rem auto 0;
+  border-radius: 50%;
+  font-size: 1.0625rem;
+  line-height: 1.75rem;
+  color: var(--kairos-text);
+}
+.kairos-day-today .kairos-day-header-number {
+  color: var(--kairos-bg);
+  background: var(--kairos-text);
+}
+.kairos-week {
+  @apply grid flex-auto;
+  min-height: 5rem;
+  border-top: 1px solid var(--kairos-border);
+}
+.kairos-week > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.kairos-day,
+.kairos-resource-header > .kairos-day-header-cell,
+.kairos-week-number {
+  border-inline-start: 1px solid var(--kairos-border);
+}
+.kairos-day:first-child,
+.kairos-resource-header > .kairos-day-header-cell:first-child,
+.kairos-week-number {
+  border-inline-start: 0;
+}
+.kairos-week-number {
+  @apply pt-1 text-center;
+  font-size: 0.75rem;
+  color: var(--kairos-muted);
+}
+.kairos-day.kairos-non-business {
+  background: var(--kairos-non-business);
+}
+.kairos-day-today {
+  background: var(--kairos-today);
+}
+.kairos-day-other .kairos-day-number {
+  color: var(--kairos-muted);
+}
+.kairos-day-disabled {
+  background: var(--kairos-surface);
+}
+.kairos-day-number {
+  @apply px-1 text-center;
+  width: max-content;
+  min-width: var(--kairos-day-number-height);
+  max-width: 100%;
+  height: var(--kairos-day-number-height);
+  margin-inline: auto;
+  border-radius: 999px;
+  line-height: var(--kairos-day-number-height);
+}
+.kairos-day-today > .kairos-day-number {
+  color: var(--kairos-bg);
+  background: var(--kairos-text);
+}
+
+/* Events. Background events are drawn over the cell colors, under the events. */
+.kairos-week-bg {
+  z-index: 1;
+  pointer-events: none;
+}
+.kairos-week-days {
+  grid-template-rows: 100%;
+}
+.kairos-week-events {
+  @apply content-start pb-1;
+  z-index: 2;
+  row-gap: 2px;
+  padding-top: var(--kairos-day-number-height);
+  grid-auto-rows: min-content;
+  pointer-events: none;
+}
+.kairos-week-events > * {
+  pointer-events: auto;
+}
+/* Room under the events for the title of a background event. */
+.kairos-week:has(> .kairos-week-bg > .kairos-bg-event:not([aria-hidden])) > .kairos-week-events {
+  padding-bottom: 1.25rem;
+}
+.kairos-event {
+  @apply flex min-w-0 cursor-pointer items-center gap-1 px-1;
+  font-size: 0.75rem;
+  color: var(--kairos-text);
+  line-height: 1.125rem;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.kairos-block-event {
+  color: var(--kairos-event-text, var(--kairos-on-primary));
+  /* White on dark fills, black on light ones, whatever the event color and theme. */
+  color: var(--kairos-event-text, oklch(from var(--kairos-event-bg, var(--kairos-primary)) clamp(0, (0.62 - l) * 1000, 1) 0 0));
+  background: var(--kairos-event-bg, var(--kairos-primary));
+  border: 1px solid var(--kairos-event-border, var(--kairos-event-bg, var(--kairos-primary)));
+}
+.kairos-event-start {
+  margin-inline-start: 2px;
+  border-start-start-radius: var(--kairos-radius);
+  border-end-start-radius: var(--kairos-radius);
+}
+.kairos-event-end {
+  margin-inline-end: 2px;
+  border-start-end-radius: var(--kairos-radius);
+  border-end-end-radius: var(--kairos-radius);
+}
+.kairos-block-event.kairos-event-continued {
+  border-inline-start: 0;
+}
+.kairos-block-event.kairos-event-continued::before {
+  content: "\2039";
+}
+.kairos-block-event.kairos-event-continues {
+  border-inline-end: 0;
+}
+.kairos-block-event.kairos-event-continues::after {
+  content: "\203a";
+  margin-inline-start: auto;
+}
+.kairos-dot-event:hover {
+  background: var(--kairos-surface);
+}
+.kairos-event-dot {
+  @apply h-2 w-2 flex-none;
+  border-radius: 50%;
+  background: var(--kairos-event-border, var(--kairos-primary));
+  /* A dark event color stays visible on the dark theme, and a pale one on the light theme. */
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--kairos-text) 45%, transparent);
+}
+.kairos-event-time {
+  @apply flex-none;
+}
+.kairos-event-title {
+  @apply min-w-0 overflow-hidden text-ellipsis;
+  font-weight: 500;
+}
+.kairos-bg-event {
+  @apply items-end py-0.5;
+  grid-row: 1;
+  margin: 0;
+  border-radius: 0;
+  cursor: default;
+  background: color-mix(in srgb, var(--kairos-event-bg, var(--kairos-primary)) 25%, transparent);
+}
+.kairos-more {
+  @apply max-w-full cursor-pointer justify-self-start overflow-hidden bg-transparent px-2 py-0 text-ellipsis whitespace-nowrap;
+  border: 0;
+  border-radius: var(--kairos-radius);
+  font-size: 0.75rem;
+  /* Mixed with the text color to stay readable on shaded days, in both themes. */
+  color: color-mix(in srgb, var(--kairos-primary) 75%, var(--kairos-text));
+  line-height: 1.25rem;
+  font-family: inherit;
+  font-weight: 600;
+}
+.kairos :is(.kairos-more, .kairos-expander, .kairos-popover-close, .kairos-dialog-close):hover {
+  background: color-mix(in srgb, var(--kairos-text) 10%, transparent);
+}
+.kairos-block-event:not(.kairos-bg-event, .kairos-event-mirror):hover {
+  filter: brightness(1.1);
+}
+
+/* Rows that share the height there is, whatever they hold, so that "as many as fit" has an answer. */
+.kairos-daygrid-fit > .kairos-week {
+  flex: 1 1 0;
+  contain: size;
+}
+.kairos-more-chip {
+  inset-inline-end: 1px;
+  z-index: 5;
+  translate: 0 -100%;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  padding-inline: 0.25rem;
+  background: var(--kairos-bg);
+  box-shadow: 0 0 0 1px var(--kairos-border);
+}
+.kairos .kairos-more-chip:hover {
+  background: var(--kairos-surface);
+}
+.kairos-tl-lane > .kairos-more {
+  position: absolute;
+  min-width: 2rem;
+  height: 24px;
+  text-align: center;
+  background: var(--kairos-surface);
+}
+.kairos-nav-link {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: inherit;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+/* List */
+.kairos-list-day + .kairos-list-day {
+  border-top: 1px solid var(--kairos-border);
+}
+.kairos-list-day-header {
+  @apply px-4 py-2;
+  font-weight: 600;
+  background: var(--kairos-surface);
+}
+.kairos-list-day.kairos-day-today > .kairos-list-day-header {
+  background: var(--kairos-today);
+}
+.kairos-list-events {
+  @apply m-0 list-none p-0;
+}
+.kairos-list-events > li {
+  border-top: 1px solid var(--kairos-border);
+}
+.kairos-list-event {
+  @apply grid items-center gap-3 px-4 py-2;
+  grid-template-columns: minmax(0, 11rem) auto minmax(0, 1fr);
+  font-size: inherit;
+  white-space: normal;
+}
+.kairos-list-event:hover {
+  background: var(--kairos-surface);
+}
+.kairos-list-empty {
+  @apply px-3 py-12 text-center;
+  color: var(--kairos-muted);
+}
+
+/* Multi-month */
+.kairos-multimonth {
+  @apply grid content-start gap-4 p-2;
+  /* The second term caps the columns; the 1rem is the gap. */
+  --kairos-month-share: calc((100% - (var(--kairos-month-columns, 99) - 1) * 1rem) / var(--kairos-month-columns, 99));
+  grid-template-columns: repeat(auto-fill, minmax(max(min(100%, var(--kairos-month-min, 19rem)), var(--kairos-month-share)), 1fr));
+}
+.kairos-month {
+  @apply flex min-w-0 flex-col;
+}
+.kairos-month-title {
+  @apply sticky top-0 m-0 py-1 text-center;
+  z-index: 4;
+  background: var(--kairos-bg);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.kairos-month .kairos-week {
+  min-height: 3rem;
+}
+.kairos-month .kairos-event {
+  font-size: 0.6875rem;
+}
+/* Too narrow for both; the title matters more, and the time stays in the accessible name. */
+.kairos-month .kairos-dot-event .kairos-event-time {
+  display: none;
+}
+.kairos-month .kairos-more {
+  @apply px-1;
+}
+
+/* Time grid */
+.kairos-view-fill {
+  @apply overflow-hidden;
+  min-height: 20rem;
+}
+.kairos-timegrid {
+  @apply relative flex flex-auto flex-col;
+  --kairos-tracks: var(--kairos-axis-width) repeat(var(--kairos-columns), minmax(0, 1fr));
+}
+.kairos-view-fill > .kairos-timegrid {
+  @apply min-h-0 overflow-auto;
+  flex: 1 1 0;
+}
+.kairos-timegrid-head {
+  @apply sticky top-0 flex-none;
+  z-index: 8;
+  background: var(--kairos-bg);
+  border-bottom: 1px solid var(--kairos-border);
+}
+.kairos-allday {
+  min-height: 2.25rem;
+}
+.kairos-allday .kairos-week-days > .kairos-axis {
+  @apply flex items-center justify-center;
+  color: var(--kairos-text);
+}
+.kairos-allday.kairos-week {
+  border-top: 0;
+}
+/* Hides the half of an hour label that scrolled under the head. */
+.kairos-timegrid-head::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + 1px);
+  inset-inline-start: 0;
+  width: calc(var(--kairos-axis-width) - 0.5rem);
+  height: 0.5625rem;
+  background: var(--kairos-bg);
+}
+.kairos-slot:first-child > .kairos-axis > .kairos-slot-label {
+  display: block;
+  padding-top: 0.5rem;
+}
+.kairos-allday .kairos-event {
+  line-height: 1rem;
+}
+.kairos-allday .kairos-event-title {
+  text-overflow: clip;
+}
+.kairos-allday .kairos-week-events {
+  padding-top: 2px;
+}
+.kairos-axis {
+  @apply px-1 text-end;
+  font-size: 0.75rem;
+  color: var(--kairos-muted);
+}
+.kairos-timegrid-body {
+  @apply relative flex flex-auto flex-col;
+}
+.kairos-slots {
+  @apply flex flex-auto flex-col;
+}
+.kairos-slot {
+  @apply relative flex;
+}
+/* The line starts inside the axis, as a tick. */
+.kairos-slot::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: calc(var(--kairos-axis-width) - 0.5rem) 0;
+  border-top: 1px solid var(--kairos-border);
+}
+.kairos-slot:first-child::after {
+  content: none;
+}
+.kairos-slot-minor::after {
+  border-top-style: dotted;
+}
+.kairos-slot > .kairos-axis {
+  width: var(--kairos-axis-width);
+  padding-inline-end: 0.75rem;
+  overflow: visible;
+  white-space: nowrap;
+}
+/* Each label is centered on its line; the first has no room above. */
+.kairos-slot:not(:first-child) > .kairos-axis > .kairos-slot-label {
+  display: block;
+  translate: 0 -50%;
+}
+.kairos-columns {
+  @apply absolute inset-0 grid;
+  grid-template-columns: var(--kairos-tracks);
+}
+.kairos-column {
+  @apply relative min-w-0;
+  border-inline-start: 1px solid var(--kairos-border);
+}
+.kairos-column.kairos-day-today {
+  background: color-mix(in srgb, var(--kairos-today) 55%, transparent);
+}
+.kairos-timegrid-body .kairos-columns > .kairos-column {
+  z-index: auto;
+}
+.kairos-column.kairos-day-disabled {
+  background: var(--kairos-surface);
+}
+.kairos-column > * {
+  position: absolute;
+}
+.kairos-column > .kairos-column-content {
+  inset-inline: 0;
+  top: 0;
+}
+.kairos-column > :is(.kairos-non-business, .kairos-bg-event, .kairos-highlight) {
+  inset-inline: 0;
+  pointer-events: none;
+}
+.kairos-column > .kairos-bg-event {
+  @apply items-start;
+}
+.kairos-non-business {
+  background: var(--kairos-non-business);
+}
+.kairos-timed-event {
+  @apply flex-col items-stretch gap-0 py-0;
+  margin: 0;
+  min-height: 1.1rem;
+  padding: 0.25rem 0.3125rem 0;
+  line-height: 1.0625rem;
+  box-shadow: 0 0 0 1px var(--kairos-bg);
+}
+/* Title first, then the time; both are cut at the edge. */
+.kairos-timed-event .kairos-event-title {
+  order: -1;
+  flex: none;
+  text-overflow: clip;
+}
+.kairos-block-event .kairos-event-title {
+  font-weight: 400;
+}
+.kairos-timed-event .kairos-event-time {
+  overflow: hidden;
+}
+/* In a narrow column the "+N" chip would sit on this time; it stays in the accessible name and the popover. */
+.kairos-timed-event.kairos-under-more .kairos-event-time {
+  display: none;
+}
+.kairos-column > .kairos-timed-event {
+  margin-inline-start: 1.5px;
+}
+.kairos-timed-event.kairos-event-start {
+  margin: 0;
+  border-start-start-radius: var(--kairos-radius);
+  border-start-end-radius: var(--kairos-radius);
+  border-end-start-radius: 0;
+}
+.kairos-timed-event.kairos-event-end {
+  border-end-start-radius: var(--kairos-radius);
+  border-end-end-radius: var(--kairos-radius);
+}
+.kairos-timed-event.kairos-event-start:not(.kairos-event-end) {
+  border-start-end-radius: var(--kairos-radius);
+  border-end-end-radius: 0;
+}
+.kairos-timed-event:is(.kairos-event-continued, .kairos-event-continues)::before,
+.kairos-timed-event:is(.kairos-event-continued, .kairos-event-continues)::after {
+  content: none;
+}
+.kairos-timed-event.kairos-event-short {
+  @apply flex-row items-center gap-1;
+  padding-top: 0;
+}
+.kairos-column > .kairos-now {
+  @apply pointer-events-none;
+  inset-inline: 0;
+  z-index: 7;
+  border-top: 2px solid var(--kairos-now);
+  translate: 0 -1px;
+}
+.kairos-now::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -6px;
+  top: -7px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--kairos-now);
+  box-shadow: 0 0 0 3px var(--kairos-bg);
+}
+
+/* Elements that hooks ask for. Without specificity, so that a host's class can style them. */
+:where(.kairos-inner) {
+  display: contents;
+}
+.kairos-columns > .kairos-axis,
+.kairos-tl-axis {
+  position: relative;
+}
+.kairos-now-header {
+  position: absolute;
+  inset-inline-end: 0;
+  z-index: 7;
+}
+
+/* Interaction */
+.kairos-daygrid,
+.kairos-timegrid,
+.kairos-popover {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.kairos-event-draggable {
+  cursor: grab;
+}
+.kairos-event {
+  position: relative;
+}
+.kairos-column > .kairos-event {
+  position: absolute;
+}
+.kairos-resizer {
+  @apply absolute;
+  z-index: 1;
+}
+.kairos-resizer-start,
+.kairos-resizer-end {
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  cursor: ew-resize;
+}
+.kairos-resizer-start {
+  inset-inline-start: 0;
+}
+.kairos-resizer-end {
+  inset-inline-end: 0;
+}
+.kairos-timed-event > .kairos-resizer {
+  inset-inline: 0;
+  width: auto;
+  height: 6px;
+  cursor: ns-resize;
+}
+.kairos-timed-event > .kairos-resizer-start {
+  top: 0;
+  bottom: auto;
+}
+.kairos-timed-event > .kairos-resizer-end {
+  top: auto;
+  bottom: 0;
+}
+/* Fingers get wider resize edges, capped so that a small event can still be moved. */
+@media (pointer: coarse) {
+  .kairos-resizer-start,
+  .kairos-resizer-end {
+    width: min(1rem, 25%);
+  }
+  .kairos-timed-event > .kairos-resizer {
+    width: auto;
+    height: min(0.875rem, 30%);
+  }
+  .kairos-button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+  .kairos-more,
+  .kairos-expander,
+  .kairos-popover-close {
+    min-height: 2.75rem;
+  }
+  .kairos-popover-close {
+    min-width: 2.75rem;
+  }
+  .kairos-list-event {
+    min-height: 2.75rem;
+  }
+  /* Inside a day cell or a lane, a full touch target would leave no room for events. */
+  .kairos :is(.kairos-week-events, .kairos-column, .kairos-tl-lane) > .kairos-more {
+    min-height: 1.5rem;
+  }
+  /* A 44px hit area around the small arrow. */
+  .kairos-expander {
+    position: relative;
+  }
+  .kairos-expander::after {
+    content: "";
+    position: absolute;
+    inset: 0 -0.625rem;
+  }
+}
+
+/* Phones: taller views, and a toolbar that keeps to the edge. */
+@media (max-width: 40rem) {
+  .kairos-view {
+    --kairos-ratio: 0.7;
+  }
+  .kairos-toolbar {
+    @apply justify-start p-3;
+  }
+  .kairos-toolbar-section {
+    @apply gap-1;
+  }
+  .kairos-button-today {
+    @apply px-3;
+  }
+  .kairos-title {
+    font-size: clamp(0.9375rem, 4.2vw, 1.125rem);
+  }
+  .kairos-list-event {
+    grid-template-columns: minmax(0, 6.5rem) auto minmax(0, 1fr);
+  }
+}
+
+/* Narrow space: the title comes first, and the time shows only where it fits. */
+.kairos-week {
+  container-type: inline-size;
+}
+.kairos-timed-event,
+.kairos-bar-event {
+  container-type: inline-size;
+}
+@container (max-width: 36rem) {
+  .kairos-daygrid .kairos-dot-event .kairos-event-title {
+    order: 0;
+    max-width: calc(100% - 0.375rem - 2px);
+  }
+  /* A time that does not fit wraps onto a second line, which is cut off. */
+  .kairos-daygrid .kairos-dot-event > .kairos-event-time {
+    order: 1;
+  }
+  .kairos-daygrid .kairos-dot-event > .kairos-event-dot {
+    order: -1;
+    width: 0.375rem;
+    height: 0.375rem;
+  }
+  .kairos-daygrid .kairos-dot-event {
+    flex-wrap: wrap;
+    align-content: flex-start;
+    height: 1.25rem;
+    column-gap: 2px;
+    margin-inline: 1px;
+    padding-inline: 1px;
+  }
+  .kairos-daygrid .kairos-more {
+    padding-inline: 0.125rem;
+    font-size: 0.6875rem;
+  }
+}
+/* In a phone's month, a title cut short keeps more letters without an ellipsis. */
+@container (max-width: 36rem) {
+  .kairos-daygrid .kairos-event-title {
+    text-overflow: clip;
+  }
+}
+/* A sliver of a bar shows its color only; the text stays in its accessible name. */
+@container (max-width: 1.5rem) {
+  .kairos-bar-event > :is(.kairos-event-dot, .kairos-event-time, .kairos-event-title) {
+    display: none;
+  }
+}
+.kairos-popover .kairos-resizer {
+  display: none;
+}
+.kairos-event-dragging {
+  opacity: 0.35;
+}
+.kairos-week-mirror {
+  z-index: 3;
+}
+.kairos-week > .kairos-week-mirror,
+.kairos-week-mirror > * {
+  pointer-events: none;
+}
+.kairos-column > .kairos-event-mirror {
+  @apply pointer-events-none;
+  inset-inline: 0;
+  z-index: 6;
+  opacity: 0.85;
+}
+.kairos-highlight {
+  grid-row: 1;
+  background: color-mix(in srgb, var(--kairos-primary) 22%, transparent);
+}
+.kairos .kairos-invalid {
+  opacity: 0.4;
+}
+.kairos.kairos-dragging,
+.kairos.kairos-dragging * {
+  cursor: grabbing;
+}
+.kairos.kairos-not-allowed,
+.kairos.kairos-not-allowed * {
+  cursor: not-allowed;
+}
+.kairos-draggable {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+/* Days of a custom view under a drag or a selection. */
+.kairos [data-kairos-date].kairos-drop-day {
+  background: color-mix(in srgb, var(--kairos-primary) 22%, transparent);
+}
+.kairos-draggable-list {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.kairos-drag-ghost {
+  position: fixed;
+  z-index: 9999;
+  margin: 0;
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+/* Popover */
+.kairos-popover {
+  @apply absolute z-10 flex flex-col;
+  width: min(16rem, 100%);
+  background: var(--kairos-bg);
+  border: 1px solid var(--kairos-border);
+  border-radius: var(--kairos-card-radius);
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+}
+.kairos-popover-header {
+  @apply flex items-center justify-between gap-2 px-2 py-1;
+  background: var(--kairos-surface);
+  font-weight: 600;
+}
+.kairos-popover-close {
+  @apply cursor-pointer bg-transparent px-1;
+  border: 0;
+  border-radius: var(--kairos-radius);
+  min-width: 1.5rem;
+  font-size: 1.125rem;
+  color: var(--kairos-text);
+}
+.kairos-popover-body {
+  @apply flex flex-col gap-1 overflow-auto p-2;
+  max-height: 16rem;
+}
+
+/* Event dialog: a centered card, and a bottom sheet on phones. */
+.kairos-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  width: min(28rem, calc(100% - 2rem));
+  max-width: none;
+  height: fit-content;
+  max-height: min(85dvh, calc(100% - 2rem));
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--kairos-text);
+  background: var(--kairos-bg);
+  border: 1px solid var(--kairos-border);
+  border-radius: var(--kairos-card-radius);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.35);
+  animation: kairos-dialog-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &[open] {
+    display: flex;
+  }
+  &::backdrop {
+    background: rgb(0 0 0 / 0.5);
+    touch-action: none;
+  }
+}
+.kairos-dialog-header {
+  @apply flex flex-none items-start gap-3 py-2 ps-5 pe-2;
+
+  & > .kairos-event-dot {
+    @apply h-3 w-3;
+    margin-top: 1rem;
+  }
+}
+.kairos-dialog-title {
+  @apply m-0 min-w-0 flex-1 py-2;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.75rem;
+  overflow-wrap: anywhere;
+}
+.kairos-dialog-close {
+  @apply relative flex-none cursor-pointer bg-transparent p-0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  color: var(--kairos-text);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - 1px);
+    left: calc(50% - 0.5rem);
+    width: 1rem;
+    border-top: 2px solid;
+    rotate: 45deg;
+  }
+  &::after {
+    rotate: -45deg;
+  }
+}
+.kairos-dialog-body {
+  @apply flex min-h-0 flex-col gap-2 overflow-auto px-5;
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+/* Lines keep their own direction (below) but line up with the calendar's side. */
+.kairos:dir(rtl) :is(.kairos-dialog-title, .kairos-dialog-body > *) {
+  text-align: right;
+}
+.kairos-dialog-muted {
+  color: var(--kairos-muted);
+}
+.kairos-dialog-description {
+  @apply mt-2 mb-0;
+  white-space: pre-wrap;
+}
+.kairos-dialog-link {
+  @apply inline-flex items-center self-start;
+  min-height: 2.75rem;
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+  color: color-mix(in srgb, var(--kairos-primary) 70%, var(--kairos-text));
+}
+@keyframes kairos-dialog-in {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+@keyframes kairos-sheet-in {
+  from {
+    translate: 0 100%;
+  }
+}
+@media (max-width: 40rem) {
+  .kairos-dialog {
+    margin: auto 0 0;
+    width: 100%;
+    max-height: 85dvh;
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    border-width: 1px 0 0;
+    border-radius: 1rem 1rem 0 0;
+    animation-name: kairos-sheet-in;
+  }
+}
+
+/* Timeline: one scroller with a sticky header and sticky resource cells. */
+.kairos-timeline {
+  @apply relative;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.kairos-view-fill > .kairos-timeline {
+  @apply min-h-0 overflow-auto;
+  flex: 1 1 0;
+  overflow-anchor: none;
+}
+.kairos-tl-head {
+  @apply sticky top-0 flex;
+  z-index: 8;
+  width: calc(var(--kairos-area-width) + var(--kairos-time-width));
+  background: var(--kairos-bg);
+  border-bottom: 1px solid var(--kairos-border);
+}
+.kairos-tl-corner,
+.kairos-tl-area {
+  @apply sticky flex flex-none;
+  inset-inline-start: 0;
+  z-index: 6;
+  width: var(--kairos-area-width);
+  background: var(--kairos-bg);
+  border-inline-end: 1px solid var(--kairos-border);
+}
+.kairos-tl-corner {
+  @apply items-end;
+  font-weight: 600;
+}
+.kairos-tl-cell {
+  @apply flex min-w-0 flex-1 items-center gap-1 overflow-hidden px-1;
+  white-space: nowrap;
+}
+.kairos-tl-cell + .kairos-tl-cell {
+  border-inline-start: 1px solid var(--kairos-border);
+}
+.kairos-resource-title {
+  @apply min-w-0 overflow-hidden text-ellipsis;
+}
+/* Merged group cells: one cell over several rows, covering the row lines between them. */
+.kairos-tl-merge-down {
+  margin-bottom: -1px;
+  background: var(--kairos-bg);
+}
+/* Still read by screen readers. */
+.kairos-tl-row:not(.kairos-tl-leading) .kairos-tl-merged > * {
+  clip-path: inset(50%);
+}
+.kairos-tl-corner > .kairos-tl-cell {
+  position: relative;
+}
+.kairos-tl-resizer,
+.kairos-tl-col-resizer {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 0.5rem;
+  cursor: col-resize;
+  touch-action: none;
+}
+.kairos-tl-col-resizer {
+  width: 0.375rem;
+}
+:is(.kairos-tl-resizer, .kairos-tl-col-resizer):is(:hover, :focus-visible) {
+  background: var(--kairos-border);
+}
+.kairos-expander,
+.kairos-expander-gap {
+  @apply flex-none;
+  width: 1.5rem;
+}
+.kairos-expander {
+  @apply cursor-pointer bg-transparent p-0;
+  border: 0;
+  border-radius: var(--kairos-radius);
+  font: inherit;
+  min-height: 1.5rem;
+  color: var(--kairos-muted);
+}
+.kairos-expander::before {
+  content: "\25b8";
+}
+.kairos .kairos-expander-custom::before {
+  content: none;
+}
+.kairos-expander[aria-expanded="true"]::before {
+  content: "\25be";
+}
+.kairos:dir(rtl) .kairos-expander[aria-expanded="false"]::before {
+  content: "\25c2";
+}
+.kairos-tl-axis {
+  @apply flex-none;
+  width: var(--kairos-time-width);
+}
+.kairos-tl-major,
+.kairos-tl-minor {
+  @apply relative;
+  height: 1.75rem;
+}
+.kairos-tl-slot-header {
+  @apply absolute top-0 bottom-0;
+  border-inline-start: 1px solid var(--kairos-border);
+  line-height: 1.75rem;
+  white-space: nowrap;
+  overflow: clip;
+}
+.kairos-tl-major > .kairos-tl-slot-header {
+  font-weight: 600;
+  border-bottom: 1px solid var(--kairos-border);
+}
+.kairos-tl-slot-header > .kairos-tl-label {
+  @apply sticky inline-block px-1;
+  inset-inline-start: var(--kairos-area-width);
+}
+.kairos-tl-minor .kairos-tl-label {
+  font-size: 0.75rem;
+  color: var(--kairos-muted);
+}
+.kairos-tl-body {
+  @apply relative;
+  width: calc(var(--kairos-area-width) + var(--kairos-time-width));
+}
+.kairos-tl-lines {
+  @apply absolute top-0 bottom-0 overflow-hidden;
+  inset-inline-start: var(--kairos-area-width);
+  width: var(--kairos-time-width);
+}
+.kairos-tl-line {
+  @apply absolute top-0 bottom-0;
+  border-inline-start: 1px dotted var(--kairos-border);
+}
+.kairos-tl-line-major {
+  border-inline-start-style: solid;
+}
+.kairos-tl-row {
+  @apply absolute flex;
+  inset-inline: 0;
+  border-bottom: 1px solid var(--kairos-border);
+}
+.kairos-tl-group,
+.kairos-tl-group > .kairos-tl-area {
+  background: var(--kairos-surface);
+  font-weight: 600;
+}
+.kairos-tl-lane {
+  @apply relative flex-none overflow-hidden;
+  width: var(--kairos-time-width);
+}
+.kairos-tl-lane > * {
+  position: absolute;
+}
+.kairos-tl-lane > :is(.kairos-non-business, .kairos-bg-event, .kairos-highlight) {
+  @apply top-0 bottom-0;
+  margin: 0;
+  pointer-events: none;
+}
+.kairos-tl-lane > .kairos-bg-event {
+  @apply items-start;
+}
+.kairos-tl-lane > .kairos-event {
+  position: absolute;
+}
+.kairos-tl-lane > .kairos-tl-extra {
+  inset-inline: 0;
+  min-height: 20px;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 0.75rem;
+}
+.kairos-tl-extra-top {
+  top: 0;
+}
+.kairos-tl-extra-bottom {
+  bottom: 0;
+}
+.kairos-tl-lane > .kairos-bar-event {
+  margin: 0;
+  height: 24px;
+  min-width: 4px;
+}
+.kairos-tl-lane > .kairos-event-mirror {
+  top: 3px;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0.85;
+}
+.kairos-tl-now {
+  @apply pointer-events-none absolute top-0 bottom-0;
+  z-index: 5;
+  border-inline-start: 2px solid var(--kairos-now);
+}
+
+/* Dependency arrows: over the bars, under the frozen resource cells and the header. */
+.kairos-dependencies {
+  @apply absolute top-0 overflow-hidden;
+  inset-inline-start: var(--kairos-area-width);
+  width: var(--kairos-time-width);
+  height: 100%;
+  z-index: 3;
+  fill: none;
+  pointer-events: none;
+}
+.kairos-dependency {
+  color: var(--kairos-muted);
+  outline: none;
+  cursor: pointer;
+}
+.kairos-dependency-line {
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.kairos-dependency-head {
+  fill: currentColor;
+}
+.kairos-dependency-hit {
+  stroke: transparent;
+  stroke-width: 9;
+  pointer-events: stroke;
+}
+.kairos-dependency-violated {
+  color: var(--kairos-now);
+}
+.kairos-dependency-violated > .kairos-dependency-line {
+  stroke-dasharray: 4 3;
+}
+.kairos-dependency:hover,
+.kairos-dependency:focus {
+  color: var(--kairos-primary);
+}
+.kairos-dependency:focus > .kairos-dependency-line {
+  stroke-width: 3;
+}
+.kairos-tl-lane > .kairos-linkable {
+  overflow: visible;
+}
+.kairos-linkable > :is(.kairos-event-time, .kairos-event-title) {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+.kairos-link-handle {
+  position: absolute;
+  top: calc(50% - 5px);
+  width: 10px;
+  height: 10px;
+  z-index: 4;
+  border-radius: 50%;
+  border: 2px solid var(--kairos-primary);
+  background: var(--kairos-bg);
+  cursor: crosshair;
+  touch-action: none;
+  visibility: hidden;
+}
+.kairos-link-handle-start {
+  inset-inline-start: -9px;
+}
+.kairos-link-handle-end {
+  inset-inline-end: -9px;
+}
+.kairos-linkable:is(:hover, :focus-within) > .kairos-link-handle {
+  visibility: visible;
+}
+@media (pointer: coarse) {
+  .kairos-link-handle {
+    visibility: visible;
+  }
+}
+.kairos-link-target {
+  outline: 2px solid var(--kairos-primary);
+  outline-offset: 1px;
+}
+.kairos-link-preview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9999;
+  pointer-events: none;
+  stroke: var(--kairos-primary);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+.kairos.kairos-linking,
+.kairos.kairos-linking * {
+  cursor: crosshair;
+}
+
+/* Resource columns keep a readable width and scroll sideways. */
+.kairos-view-resources {
+  @apply overflow-auto;
+}
+.kairos-view-resources.kairos-view-fill {
+  @apply overflow-hidden;
+}
+.kairos-resource-header {
+  font-weight: 600;
+}
+.kairos-resource-header > .kairos-day-header-cell {
+  @apply overflow-hidden px-1;
+  white-space: nowrap;
+}
+.kairos-daygrid.kairos-with-resources {
+  min-width: calc(var(--kairos-columns) * 3.5rem);
+}
+/* `dayMinWidth` */
+.kairos-view-wide {
+  @apply overflow-auto;
+}
+.kairos-timegrid.kairos-with-resources > :is(.kairos-timegrid-head, .kairos-timegrid-body) {
+  min-width: calc(var(--kairos-axis-width) + var(--kairos-columns) * 4.5rem);
+}
+.kairos-daygrid.kairos-with-resources .kairos-dot-event > .kairos-event-time {
+  display: none;
+}
+/* The time labels stay put while the resource columns scroll. */
+.kairos-timegrid:is(.kairos-with-resources, .kairos-min-width) .kairos-axis:is(.kairos-slot > *, .kairos-day-header > *, .kairos-week-days > *) {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 7;
+  background: var(--kairos-bg);
+  /* Also covers the slot line above, where events scroll under. */
+  box-shadow: 0 -1px 0 var(--kairos-bg);
+}
+
+/* Each string keeps its own direction: "+2 more" in a right to left calendar, Hebrew titles in a left to right one. */
+.kairos :is(.kairos-more, .kairos-event-time, .kairos-event-title, .kairos-title, .kairos-slot-label, .kairos-tl-label, .kairos-popover-header > span, .kairos-dialog-title, .kairos-dialog-when, .kairos-dialog-muted, .kairos-dialog-description) {
+  unicode-bidi: plaintext;
+}
+
+/* Days narrower than `dayNarrowWidth` replace the 5rem rule above. */
+.kairos .kairos-measured .kairos-weekday {
+  display: block;
+}
+.kairos .kairos-measured .kairos-weekday-narrow,
+.kairos .kairos-measured.kairos-narrow .kairos-weekday {
+  display: none;
+}
+.kairos .kairos-measured.kairos-narrow .kairos-weekday-narrow {
+  display: block;
+}
+
+/* Sticky date headers and the sideways scrollbar that stays in the window. */
+.kairos-daygrid-head,
+.kairos-sticky-list .kairos-list-day-header {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  background-color: var(--kairos-bg);
+}
+.kairos-sticky-list .kairos-list-day-header {
+  background: var(--kairos-surface);
+}
+/* Clipping would make the card the box that the headers stick to. */
+/* Views that scroll on their own (sideways too) keep doing so; their headers stick inside them. */
+.kairos .kairos-view:not(.kairos-view-scroll, .kairos-view-resources, .kairos-view-wide):is(:has(> .kairos-daygrid > .kairos-daygrid-head), .kairos-sticky-list) {
+  overflow: visible;
+}
+.kairos-static-head :is(.kairos-timegrid-head, .kairos-tl-head) {
+  position: relative;
+}
+.kairos-footer-scroll {
+  position: sticky;
+  bottom: 0;
+  z-index: 9;
+  overflow-x: auto;
+  flex: none;
+  background: var(--kairos-bg);
+  & > div {
+    height: 1px;
+  }
+}
+
+.kairos-list-day-header:has(> .kairos-list-day-alt) {
+  @apply flex justify-between gap-3;
+}
+.kairos-list-day-alt {
+  font-weight: 400;
+  color: var(--kairos-muted);
+}
+.kairos-slot-lane {
+  @apply min-w-0 flex-1 overflow-hidden;
+  font-size: 0.75rem;
+  color: var(--kairos-muted);
+}
+.kairos-slot-center :is(.kairos-tl-slot-header, .kairos-slot > .kairos-axis) {
+  text-align: center;
+}
+.kairos-slot-start .kairos-slot > .kairos-axis {
+  text-align: start;
+}
+.kairos-slot-end .kairos-tl-slot-header {
+  text-align: end;
+}
+.kairos-slot-static .kairos-tl-label {
+  position: static;
+}
+.kairos.kairos-borderless {
+  border: 0;
+  --kairos-card-radius: 0;
+}
+
+/* Keyboard and screen readers */
+.kairos-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.kairos :is(.kairos-day, .kairos-column, .kairos-tl-lane):focus-visible {
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kairos,
+  .kairos *,
+  .kairos *::before,
+  .kairos *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Virtualized resource columns: skipped columns become padding. */
+.kairos .kairos-virtual .kairos-day-header,
+.kairos .kairos-virtual :is(.kairos-week > *, .kairos-columns) {
+  padding-inline-start: var(--kairos-pad);
+}
+.kairos .kairos-daygrid.kairos-virtual,
+.kairos .kairos-timegrid.kairos-virtual > :is(.kairos-timegrid-head, .kairos-timegrid-body) {
+  min-width: var(--kairos-full);
+}
+
+/* Print: a page cannot scroll, so nothing is cut off, fixed or hidden. The calendar sets this class while printing. */
+.kairos.kairos.kairos-printing {
+  width: 720px !important; /* PAGE_WIDTH in views/timeline.ts */
+  height: auto !important;
+  color: #1d1a1d;
+  background: #fff;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+  --kairos-primary: #b4481b;
+  --kairos-on-primary: #fff;
+  --kairos-bg: #fff;
+  --kairos-surface: #f5f2f3;
+  --kairos-text: #1d1a1d;
+  --kairos-muted: #6a6368;
+  --kairos-border: #e3dee0;
+  --kairos-today: transparent;
+  --kairos-now: #d9420f;
+  --kairos-non-business: rgb(128 112 120 / 0.09);
+  color-scheme: light;
+
+  & .kairos-view,
+  & .kairos-view > :is(.kairos-timegrid, .kairos-timeline) {
+    flex: none;
+    height: auto !important;
+    min-height: 0;
+    aspect-ratio: auto !important;
+    overflow: visible;
+  }
+  & :is(.kairos-timegrid-head, .kairos-tl-head, .kairos-tl-corner, .kairos-tl-area, .kairos-axis, .kairos-tl-label) {
+    position: static;
+  }
+  & :is(.kairos-week, .kairos-list-day, .kairos-tl-row, .kairos-month) {
+    break-inside: avoid;
+  }
+  & :is(.kairos-button-group:has(button), .kairos-link-handle, .kairos-resizer, .kairos-tl-resizer, .kairos-tl-col-resizer, .kairos-popover, .kairos-dialog, .kairos-highlight, .kairos-now, .kairos-tl-now) {
+    display: none;
+  }
+  & .kairos-timegrid-head::after {
+    content: none;
+  }
+  /* Bars cannot grow, so the title gets the room; the time is on the axis. */
+  & .kairos-bar-event > .kairos-event-time:has(+ .kairos-event-title) {
+    display: none;
+  }
+  & .kairos-daygrid .kairos-event,
+  & .kairos-list-event {
+    white-space: normal;
+  }
+}

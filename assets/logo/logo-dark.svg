@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 64" width="224" height="64" role="img" aria-label="Kairos">
+  <rect width="64" height="64" rx="14" fill="#b4481b"/>
+  <path d="M20 17v30M35 25l-7 7 16 15" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="45" cy="16.5" r="5" fill="#fff"/><g fill="none" stroke="#eeebed" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M84 18v28M99 18 86 33l14 13M126.5 27v19M140 27v19M154 27v19M154 37c0-6 4.500-10 11-10M214 30.500C211 26 201 26 201 31.500S216 35.500 216 41.500 205 48.500 200 43.500"/>
+  <circle cx="117" cy="36.5" r="9.5"/><circle cx="182" cy="36.5" r="9.5"/></g>
+  <circle cx="140" cy="17.5" r="4.5" fill="#eeebed"/>
+</svg>

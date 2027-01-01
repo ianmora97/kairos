@@ -1,0 +1,7 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "paths": {}, "outDir": "../../node_modules/.cache/angular-consumer", "noEmit": false },
+  "files": ["consumer.ts"],
+  "include": [],
+  "angularCompilerOptions": { "compilationMode": "full", "strictTemplates": true }
+}

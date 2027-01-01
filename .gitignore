@@ -1,18 +1,25 @@
-# Build and Release Folders
-bin-debug/
-bin-release/
-[Oo]bj/
-[Bb]in/
+# Dependencies
+node_modules/
 
-# Other files and folders
-.settings/
+# Build output (npm run build)
+dist/
+*.tsbuildinfo
+*.tgz
+coverage/
 
-# Executables
-*.swf
-*.air
-*.ipa
-*.apk
+# Logs and local settings
+*.log
+.env
+.env.*
+.claude/settings.local.json
+.impeccable/
+.claude/skills/impeccable/scripts/bin/
 
-# Project files, i.e. `.project`, `.actionScriptProperties` and `.flexProperties`
-# should NOT be excluded as they contain compiler settings and other important
-# information for Eclipse / Flash Builder.
+# OS and editor files
+.DS_Store
+Thumbs.db
+
+.specify/
+specs/
+.claude/skills/
+.claude/agents/impeccable-*
