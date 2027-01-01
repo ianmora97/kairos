@@ -1,6 +1,6 @@
 <h1><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ianmora97/kairos/HEAD/assets/logo/logo-dark.svg"><img src="https://raw.githubusercontent.com/ianmora97/kairos/HEAD/assets/logo/logo.svg" alt="Kairos" width="224" height="64"></picture></h1>
 
-A dependency-free JavaScript event calendar. Package `@ianmora97/kairos` (not yet published).
+A dependency-free JavaScript event calendar. Package `kairos-cal` (not yet published).
 
 Day grid, time grid, list, multi-month, timeline and resource views; recurring events and URL feeds; Gantt-style dependencies; drag, resize, selection and external drop with mouse, touch or keyboard; time zones, languages, right to left, light, dark and custom themes, and printing.
 
@@ -34,8 +34,8 @@ With plain tags:
 As a module:
 
 ```js
-import Kairos from '@ianmora97/kairos';
-import '@ianmora97/kairos/kairos.css';
+import Kairos from 'kairos-cal';
+import 'kairos-cal/kairos.css';
 ```
 
 ## Install in another project
@@ -43,8 +43,8 @@ import '@ianmora97/kairos/kairos.css';
 The package is not yet published. Until it is, pack it here and install the tarball in your project:
 
 ```sh
-npm ci && npm pack                                 # in this repository (builds first): ianmora97-kairos-0.1.0.tgz
-npm install ./vendor/ianmora97-kairos-0.1.0.tgz   # in your project, after copying the file to vendor/
+npm ci && npm pack                                 # in this repository (builds first): kairos-cal-0.1.0.tgz
+npm install ./vendor/kairos-cal-0.1.0.tgz   # in your project, after copying the file to vendor/
 ```
 
 To update, build and pack again, replace the file and run the same `npm install` line. Avoid `npm install ../kairos`: it links the folder, and the React wrapper then loads a second copy of React from this repository.
@@ -75,7 +75,7 @@ With Tailwind 4, import the stylesheet into a layer so that utility classes on e
 
 ```css
 @import "tailwindcss";
-@import "@ianmora97/kairos/kairos.css" layer(components);
+@import "kairos-cal/kairos.css" layer(components);
 
 .kairos { --kairos-primary: var(--color-emerald-600); }
 ```
@@ -112,7 +112,7 @@ Defaults and behaviour worth knowing before you use it.
 
 ## Frameworks
 
-Each wrapper is a separate entry point. The frameworks are optional peer dependencies and the core still has no runtime dependencies. Wrapper entry points are ES modules. All of them need the stylesheet (`import '@ianmora97/kairos/kairos.css'`).
+Each wrapper is a separate entry point. The frameworks are optional peer dependencies and the core still has no runtime dependencies. Wrapper entry points are ES modules. All of them need the stylesheet (`import 'kairos-cal/kairos.css'`).
 
 Common behaviour:
 
@@ -126,7 +126,7 @@ Common behaviour:
 
 ```jsx
 import { useRef } from 'react';
-import { KairosCalendar } from '@ianmora97/kairos/react';
+import { KairosCalendar } from 'kairos-cal/react';
 
 function Planner({ events, save }) {
   const calendar = useRef(null); // the Kairos instance
@@ -151,13 +151,13 @@ Every option is a prop; `className` and `style` go on a wrapping `div`. Content 
 A calendar with a Material UI toolbar and event dialog that takes its colors, font, corners and light or dark mode from your theme. Needs `@mui/material` 7 or later (an optional peer dependency).
 
 ```sh
-npm install ./vendor/ianmora97-kairos-0.1.0.tgz   # see "Install in another project"
+npm install ./vendor/kairos-cal-0.1.0.tgz   # see "Install in another project"
 npm install @mui/material @emotion/react @emotion/styled
 ```
 
 ```jsx
-import { KairosMuiCalendar } from '@ianmora97/kairos/mui';
-import '@ianmora97/kairos/kairos.css';
+import { KairosMuiCalendar } from 'kairos-cal/mui';
+import 'kairos-cal/kairos.css';
 
 <KairosMuiCalendar availableViews={['dayGridMonth', 'timeGridWeek', 'listWeek']} events={events} editable />
 ```
@@ -169,9 +169,9 @@ Takes every prop of `KairosCalendar` except `headerToolbar`, `footerToolbar` and
 As usual with shadcn, these are source files that you copy into your project and edit: `registry/shadcn/` in the repository and in the installed package. `event-calendar.tsx` uses the toolbar and dialog beside it, your `button` and `dialog` components, and Tailwind.
 
 ```sh
-npm install ./vendor/ianmora97-kairos-0.1.0.tgz   # see "Install in another project"
+npm install ./vendor/kairos-cal-0.1.0.tgz   # see "Install in another project"
 npx shadcn@latest add button dialog
-cp node_modules/@ianmora97/kairos/registry/shadcn/*.tsx src/components/   # your components directory
+cp node_modules/kairos-cal/registry/shadcn/*.tsx src/components/   # your components directory
 ```
 
 ```jsx
@@ -185,7 +185,7 @@ It imports the Kairos stylesheet and the shadcn color adapter itself, and follow
 ### Preact
 
 ```jsx
-import { KairosCalendar } from '@ianmora97/kairos/preact';
+import { KairosCalendar } from 'kairos-cal/preact';
 ```
 
 The same component and rules as React, built on `preact/compat` (which is part of `preact`).
@@ -195,7 +195,7 @@ The same component and rules as React, built on `preact/compat` (which is part o
 ```vue
 <script setup>
 import { ref } from 'vue';
-import { KairosCalendar } from '@ianmora97/kairos/vue';
+import { KairosCalendar } from 'kairos-cal/vue';
 
 const calendar = ref(); // calendar.value.getApi() is the Kairos instance
 const options = ref({ initialView: 'dayGridMonth', events: [] });
@@ -215,7 +215,7 @@ const open = ({ event }) => console.log(event.title);
 
 ```ts
 import { Component } from '@angular/core';
-import { KairosCalendarComponent } from '@ianmora97/kairos/angular';
+import { KairosCalendarComponent } from 'kairos-cal/angular';
 
 @Component({
   selector: 'app-planner',
@@ -251,7 +251,7 @@ Plain HTML, with one stylesheet and one script that includes the core:
 </script>
 ```
 
-With a bundler: `import '@ianmora97/kairos/element';`.
+With a bundler: `import 'kairos-cal/element';`.
 
 - Attributes: `initial-view`, `initial-date`, `locale`, `time-zone`, `direction`, `first-day`, `height`; flags `editable`, `selectable`, `droppable`, `weekends`, `week-numbers`, `nav-links`, `now-indicator`, `day-max-events` (`="false"` turns one off; `day-max-events` also takes a number); `events` and `resources` (a URL or JSON); `options` (JSON).
 - The `options` property takes anything, including functions, and wins over attributes.
@@ -437,7 +437,7 @@ Calendar-wide: `startParam`, `endParam`, `timeZoneParam`, `lazyFetching` (on), `
 ## Google Calendar
 
 ```js
-import { googleCalendar } from '@ianmora97/kairos/google-calendar'; // or dist/google-calendar.js: KairosGoogle
+import { googleCalendar } from 'kairos-cal/google-calendar'; // or dist/google-calendar.js: KairosGoogle
 
 new Kairos(element, {
   eventSources: [googleCalendar({ calendarId: 'team@group.calendar.google.com', apiKey, color: '#0f766e' })],
@@ -449,7 +449,7 @@ The calendar must be public. The API key is visible to visitors: restrict it to 
 ## Format strings
 
 ```js
-import { momentFormat, luxonFormat, dateFnsFormat } from '@ianmora97/kairos/formats'; // or dist/formats.js: KairosFormats
+import { momentFormat, luxonFormat, dateFnsFormat } from 'kairos-cal/formats'; // or dist/formats.js: KairosFormats
 
 new Kairos(element, {
   titleFormat: momentFormat('D MMM YYYY'),
@@ -584,7 +584,7 @@ Keyboard changes follow the same rules and fire the same callbacks as pointer ch
 ```
 
 ```js
-import fr from '@ianmora97/kairos/locales/fr';
+import fr from 'kairos-cal/locales/fr';
 Kairos.addLocale(fr);
 ```
 

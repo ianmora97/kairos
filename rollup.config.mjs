@@ -18,7 +18,7 @@ const types = { declaration: true, declarationDir: 'dist/types' };
 // Wrappers import the core and their framework; neither is bundled into them.
 const wrapper = (name, banner) => ({
   input: `src/wrappers/${name}.ts`,
-  external: /^(@ianmora97\/kairos(\/react)?|@mui\/material\/.*|react|react-dom|preact|preact\/compat|vue)$/,
+  external: /^(kairos-cal(\/react)?|@mui\/material\/.*|react|react-dom|preact|preact\/compat|vue)$/,
   output: { file: `dist/${name}.mjs`, format: 'es', banner: banner ? `${BANNER}\n${banner}` : BANNER },
   // Only the first wrapper build writes the declarations of all of them.
   plugins: [ts({ include: ['src/**/*.ts'], exclude: ['src/wrappers/angular.ts'], ...(name === 'react' ? types : { declaration: false }) })],

@@ -14,8 +14,8 @@ import {
   type OnChanges,
   type OnDestroy,
 } from '@angular/core';
-import type Kairos from '@ianmora97/kairos';
-import type { Callbacks, Options } from '@ianmora97/kairos';
+import type Kairos from 'kairos-cal';
+import type { Callbacks, Options } from 'kairos-cal';
 import { CALLBACKS, createBinding, createSlots, type Slot } from './shared';
 
 type Arg<K extends keyof Callbacks> = Parameters<Callbacks[K]>[0];

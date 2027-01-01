@@ -1,6 +1,6 @@
 // <kairos-calendar>: light DOM, so that kairos.css applies.
-import type Kairos from '@ianmora97/kairos';
-import type { Options } from '@ianmora97/kairos';
+import type Kairos from 'kairos-cal';
+import type { Options } from 'kairos-cal';
 import { CALLBACKS, createBinding } from './shared';
 
 const TEXT = ['initial-view', 'initial-date', 'locale', 'time-zone', 'direction', 'first-day', 'height'];

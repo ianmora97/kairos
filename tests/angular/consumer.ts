@@ -1,6 +1,6 @@
 // Compiled ahead of time against the built package: types, inputs, outputs and templates.
 import { Component } from '@angular/core';
-import { KairosCalendarComponent } from '@ianmora97/kairos/angular';
+import { KairosCalendarComponent } from 'kairos-cal/angular';
 
 @Component({
   selector: 'consumer-root',

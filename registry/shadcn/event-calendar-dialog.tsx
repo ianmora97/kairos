@@ -1,7 +1,7 @@
 'use client';
 
-import type { EventDetails, EventDialogArg } from '@ianmora97/kairos';
-import type { KairosCalendarProps } from '@ianmora97/kairos/react';
+import type { EventDetails, EventDialogArg } from 'kairos-cal';
+import type { KairosCalendarProps } from 'kairos-cal/react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 

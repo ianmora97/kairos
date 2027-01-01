@@ -1,4 +1,4 @@
-import type Kairos from '@ianmora97/kairos';
+import type Kairos from 'kairos-cal';
 import * as React from 'react';
 import { createPortal } from 'react-dom';
 import { createComponent, createControllerHook, type ComponentProps } from './react-like';

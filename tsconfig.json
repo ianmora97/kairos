@@ -16,10 +16,10 @@
     "experimentalDecorators": true,
     "jsx": "react-jsx",
     "paths": {
-      "@ianmora97/kairos": [
+      "kairos-cal": [
         "./src/index.ts"
       ],
-      "@ianmora97/kairos/react": [
+      "kairos-cal/react": [
         "./src/wrappers/react.ts"
       ],
       "@/*": [

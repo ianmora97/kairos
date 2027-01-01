@@ -1,5 +1,5 @@
-import type Kairos from '@ianmora97/kairos';
-import type { Options } from '@ianmora97/kairos';
+import type Kairos from 'kairos-cal';
+import type { Options } from 'kairos-cal';
 import { defineComponent, getCurrentInstance, h, onBeforeUnmount, onMounted, onUpdated, ref, render, watch, type PropType } from 'vue';
 import { CALLBACKS, clone, createBinding, createSlots } from './shared';
 

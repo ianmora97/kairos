@@ -4,7 +4,7 @@ import { BANNER } from './scripts/assets.mjs';
 
 export default {
   input: 'dist/types/angular/wrappers/angular.js',
-  external: /^(@angular\/core|@ianmora97\/kairos)$/,
+  external: /^(@angular\/core|kairos-cal)$/,
   output: { file: 'dist/angular.mjs', format: 'es', banner: BANNER },
   plugins: [
     {

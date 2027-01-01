@@ -1,7 +1,7 @@
 // A calendar with a Material UI toolbar and event dialog, in the colors of the MUI theme.
-import type { CalendarController, EventDetails, EventDialogArg } from '@ianmora97/kairos';
-import type Kairos from '@ianmora97/kairos';
-import { KairosCalendar, useCalendarController, type KairosCalendarProps } from '@ianmora97/kairos/react';
+import type { CalendarController, EventDetails, EventDialogArg } from 'kairos-cal';
+import type Kairos from 'kairos-cal';
+import { KairosCalendar, useCalendarController, type KairosCalendarProps } from 'kairos-cal/react';
 import Box, { type BoxProps } from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import ButtonGroup from '@mui/material/ButtonGroup';

@@ -1,10 +1,10 @@
 'use client';
 
-import '@ianmora97/kairos/kairos.css';
-import '@ianmora97/kairos/themes/shadcn.css';
-import type Kairos from '@ianmora97/kairos';
-import type { EventDialogArg } from '@ianmora97/kairos';
-import { KairosCalendar, useCalendarController, type KairosCalendarProps } from '@ianmora97/kairos/react';
+import 'kairos-cal/kairos.css';
+import 'kairos-cal/themes/shadcn.css';
+import type Kairos from 'kairos-cal';
+import type { EventDialogArg } from 'kairos-cal';
+import { KairosCalendar, useCalendarController, type KairosCalendarProps } from 'kairos-cal/react';
 import * as React from 'react';
 import { EventCalendarDialog, type ShownEvent } from './event-calendar-dialog';
 import { EventCalendarToolbar } from './event-calendar-toolbar';

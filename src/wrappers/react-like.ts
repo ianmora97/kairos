@@ -1,6 +1,6 @@
 // The React component, written against the hooks that preact/compat also has.
-import Kairos from '@ianmora97/kairos';
-import type { CalendarController, Options } from '@ianmora97/kairos';
+import Kairos from 'kairos-cal';
+import type { CalendarController, Options } from 'kairos-cal';
 import { createBinding, createSlots, type ContentHook, type HookArg, type Slot } from './shared';
 
 /** Every calendar option, with content hooks returning the framework's nodes. */

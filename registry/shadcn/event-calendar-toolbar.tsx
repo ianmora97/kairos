@@ -1,6 +1,6 @@
 'use client';
 
-import type { CalendarController } from '@ianmora97/kairos';
+import type { CalendarController } from 'kairos-cal';
 import { Button } from '@/components/ui/button';
 
 export interface EventCalendarToolbarProps {

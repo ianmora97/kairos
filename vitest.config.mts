@@ -8,9 +8,9 @@ export default defineConfig({
   // `@/` stands for the project a shadcn component is copied into.
   resolve: {
     alias: [
-      { find: /^@ianmora97\/kairos$/, replacement: path('src/index.ts') },
-      { find: /^@ianmora97\/kairos\/react$/, replacement: path('src/wrappers/react.ts') },
-      { find: /^@ianmora97\/kairos\/(.*\.css)$/, replacement: `${path('dist')}/$1` },
+      { find: /^kairos-cal$/, replacement: path('src/index.ts') },
+      { find: /^kairos-cal\/react$/, replacement: path('src/wrappers/react.ts') },
+      { find: /^kairos-cal\/(.*\.css)$/, replacement: `${path('dist')}/$1` },
       { find: /^@\//, replacement: `${path('tests/shadcn')}/` },
     ],
   },

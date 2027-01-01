@@ -1,5 +1,5 @@
 // What every framework wrapper shares: options diffing and the nodes that hold framework content.
-import Kairos, { type Callbacks, type Content, type Options } from '@ianmora97/kairos';
+import Kairos, { type Callbacks, type Content, type Options } from 'kairos-cal';
 
 export const CALLBACKS = Object.keys({
   dateClick: 1, select: 1, unselect: 1, eventDragStart: 1, eventDragStop: 1, eventDrop: 1, eventResizeStart: 1,

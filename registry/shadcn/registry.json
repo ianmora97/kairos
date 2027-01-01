@@ -7,7 +7,7 @@
       "type": "registry:block",
       "title": "Kairos event calendar",
       "description": "The Kairos calendar with a shadcn toolbar and event dialog.",
-      "dependencies": ["@ianmora97/kairos"],
+      "dependencies": ["kairos-cal"],
       "registryDependencies": ["button", "dialog"],
       "files": [
         { "path": "event-calendar.tsx", "type": "registry:component" },

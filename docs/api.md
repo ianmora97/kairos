@@ -173,7 +173,7 @@ A dependency is `{id, fromId, toId, type}` and reads "from blocks to". `type` is
 `views: { board: { duration: { days: 3 }, buttonText: 'Board', render(context) {} } }`. `render` gets `{el, view, locale, days: [{date, dateStr, events}], events}`; each entry is `{event, start, end, element()}`, and `element()` returns the standard event element. It may return a cleanup function. It runs on every render. Elements with `data-kairos-date="YYYY-MM-DD"` are days for `dateClick`, selection and drops, with the class `kairos-drop-day` while previewed; they have no keyboard cursor.
 
 ## Languages
-English and Spanish are built in. `dist/locales/<code>.js` (script tag, before or after the core) and `<code>.mjs` (`@ianmora97/kairos/locales/<code>`, then `Kairos.addLocale(locale)`) add: ar, bg, ca, cs, da, de, el, en-au, en-gb, en-nz, fa, fi, fr, fr-ca, he, hi, hr, hu, id, it, ja, ko, lt, lv, ms, nb, nl, pl, pt, pt-br, ro, ru, sk, sl, sr, sv, th, tr, uk, vi, zh-cn, zh-tw. `locale: 'de-AT'` falls back to `de`. A locale is `{code, firstDay?, direction?, ...strings}`; `ar`, `fa` and `he` set `direction: 'rtl'`.
+English and Spanish are built in. `dist/locales/<code>.js` (script tag, before or after the core) and `<code>.mjs` (`kairos-cal/locales/<code>`, then `Kairos.addLocale(locale)`) add: ar, bg, ca, cs, da, de, el, en-au, en-gb, en-nz, fa, fi, fr, fr-ca, he, hi, hr, hu, id, it, ja, ko, lt, lv, ms, nb, nl, pl, pt, pt-br, ro, ru, sk, sl, sr, sv, th, tr, uk, vi, zh-cn, zh-tw. `locale: 'de-AT'` falls back to `de`. A locale is `{code, firstDay?, direction?, ...strings}`; `ar`, `fa` and `he` set `direction: 'rtl'`.
 
 ## Themes
 `dist/themes/harbor.css`, `orchard.css`, `iris.css`, `rosewood.css`, `contrast.css`: load after `kairos.css` and add the class `kairos-theme-<name>` to the calendar (`className`) or an ancestor. Dark follows the same classes as the default theme. `bootstrap.css`, `mui.css` (CSS variables theme) and `shadcn.css` (full color values, as with Tailwind 4) map Kairos variables to those libraries' and apply to every calendar.
@@ -181,12 +181,12 @@ English and Spanish are built in. `dist/locales/<code>.js` (script tag, before o
 ## Formats
 A `DateFormat` is `Intl.DateTimeFormatOptions` plus `omitZeroMinute`, `omitCommas`, `meridiem` (`false`, `short`, `narrow`, `lowercase`) and `week` (`numeric`, `short`, `narrow`, `long`), or `({date, end?, locale, timeZone}) => string`.
 
-Format strings come from an optional file: `momentFormat`, `luxonFormat` and `dateFnsFormat` `(pattern, rangeSeparator = ' \u2013 ')` return such a function. Import them from `@ianmora97/kairos/formats`, or load `dist/formats.js` (global `KairosFormats`). They cover the usual date, time, weekday, month, week, quarter and offset tokens and the presets `LT`, `LTS`, `L`–`LLLL`, `l`–`llll` (Moment), `D`–`DDDD`, `t`, `T`, `f`, `F` (Luxon) and `P`–`PPPP`, `p`–`pppp` and their pairs (date-fns), written by `Intl`. `w` (Luxon `n`) is the locale's week, `W` (date-fns `I`) the ISO week. `Do` and `do` use a built-in suffix for en, fr, sv, de, es, it, pt, nl, da, nb, fi, cs, sk, sl, hr, sr, hu, lv, tr, ja, zh and ko, and the bare number elsewhere. In a range, `{…}` marks what repeats alone when only it differs: `{MMMM {D}}, YYYY`.
+Format strings come from an optional file: `momentFormat`, `luxonFormat` and `dateFnsFormat` `(pattern, rangeSeparator = ' \u2013 ')` return such a function. Import them from `kairos-cal/formats`, or load `dist/formats.js` (global `KairosFormats`). They cover the usual date, time, weekday, month, week, quarter and offset tokens and the presets `LT`, `LTS`, `L`–`LLLL`, `l`–`llll` (Moment), `D`–`DDDD`, `t`, `T`, `f`, `F` (Luxon) and `P`–`PPPP`, `p`–`pppp` and their pairs (date-fns), written by `Intl`. `w` (Luxon `n`) is the locale's week, `W` (date-fns `I`) the ISO week. `Do` and `do` use a built-in suffix for en, fr, sv, de, es, it, pt, nl, da, nb, fi, cs, sk, sl, hr, sr, hu, lv, tr, ja, zh and ko, and the bare number elsewhere. In a range, `{…}` marks what repeats alone when only it differs: `{MMMM {D}}, YYYY`.
 
 `formatRange` also takes `isExclusive` (the end is the first moment after the range) and `separator`.
 
 ## Google Calendar
-`googleCalendar({calendarId, apiKey, ...sourceSettings})` from `@ianmora97/kairos/google-calendar` (script: `dist/google-calendar.js`, global `KairosGoogle`) returns an event source for a public calendar. Google expands recurrences; up to 25,000 events per range. The key is sent as the `X-Goog-Api-Key` header; it is visible to visitors, so restrict it to your site and to the Calendar API.
+`googleCalendar({calendarId, apiKey, ...sourceSettings})` from `kairos-cal/google-calendar` (script: `dist/google-calendar.js`, global `KairosGoogle`) returns an event source for a public calendar. Google expands recurrences; up to 25,000 events per range. The key is sent as the `X-Goog-Api-Key` header; it is visible to visitors, so restrict it to your site and to the Calendar API.
 
 | Option | Default |
 | --- | --- |
@@ -233,10 +233,10 @@ Also: `allDayContent` (`{text}`), `nowIndicatorContent` (`{date}`), `noEventsDid
 
 | Entry point | Export | Options | Callbacks | Content hooks | Instance |
 | --- | --- | --- | --- | --- | --- |
-| `@ianmora97/kairos/react`, `/preact` | `KairosCalendar` (and default), type `KairosCalendarProps` | One prop per option; `className`, `style` | Props with the callback name | Props returning framework nodes | `ref` |
-| `@ianmora97/kairos/vue` | `KairosCalendar` (and default) | `options` | Events with the callback name | Slots with the hook name | `getApi()` |
-| `@ianmora97/kairos/angular` | `KairosCalendarComponent`, selector `kairos-calendar` | `[options]` | Outputs with the callback name | `<ng-template #hookName let-arg>` | `getApi()` |
-| `@ianmora97/kairos/element` | `KairosCalendarElement`, tag `kairos-calendar` | Attributes and the `options` property | DOM events `kairos:<name>`, argument in `detail` | Core hooks in `options` | `calendar` |
+| `kairos-cal/react`, `/preact` | `KairosCalendar` (and default), type `KairosCalendarProps` | One prop per option; `className`, `style` | Props with the callback name | Props returning framework nodes | `ref` |
+| `kairos-cal/vue` | `KairosCalendar` (and default) | `options` | Events with the callback name | Slots with the hook name | `getApi()` |
+| `kairos-cal/angular` | `KairosCalendarComponent`, selector `kairos-calendar` | `[options]` | Outputs with the callback name | `<ng-template #hookName let-arg>` | `getApi()` |
+| `kairos-cal/element` | `KairosCalendarElement`, tag `kairos-calendar` | Attributes and the `options` property | DOM events `kairos:<name>`, argument in `detail` | Core hooks in `options` | `calendar` |
 
 `dist/kairos-element.js` is the element with the core, as a classic script. Behaviour common to all wrappers is in the [README](../README.md#frameworks).
 
@@ -281,6 +281,6 @@ Further content hooks: `slotHeaderContent`, `listDayHeaderContent` (once per sid
 ## Ready-made components
 `calendar.getEventDetails(eventOrId)` returns `EventDetails` or null: `title`, `when`, `allDay`, `resources` (titles), `description`, `url` (null unless safe to link to), `color`, and the localized `allDayText`, `closeText`, `openLinkText`.
 
-`@ianmora97/kairos/mui` (peer `@mui/material` >= 7, React): `KairosMuiCalendar` (default export), `KairosMuiToolbar({ controller, availableViews, ...BoxProps })`, `useCalendarController`. `KairosMuiCalendar` takes the `KairosCalendar` props except `headerToolbar`, `footerToolbar` and `controller`, plus `availableViews` (default month, week, week list; the first is initial).
+`kairos-cal/mui` (peer `@mui/material` >= 7, React): `KairosMuiCalendar` (default export), `KairosMuiToolbar({ controller, availableViews, ...BoxProps })`, `useCalendarController`. `KairosMuiCalendar` takes the `KairosCalendar` props except `headerToolbar`, `footerToolbar` and `controller`, plus `availableViews` (default month, week, week list; the first is initial).
 
 `registry/shadcn/` (source, copied into the host project): `EventCalendar` with the same props, `EventCalendarToolbar`, `EventCalendarDialog`. It expects `@/components/ui/button`, `@/components/ui/dialog` and Tailwind.
