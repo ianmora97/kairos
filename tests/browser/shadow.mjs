@@ -48,7 +48,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let failed = 0;
 try {
   let port;
-  for (let i = 0; i < 100 && !port; i++) {
+  for (let i = 0; i < 600 && !port; i++) {
     await sleep(100);
     try {
       port = readFileSync(join(dir, 'profile', 'DevToolsActivePort'), 'utf8').split('\n')[0];
